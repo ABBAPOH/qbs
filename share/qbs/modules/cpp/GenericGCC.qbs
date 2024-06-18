@@ -103,6 +103,18 @@ CppModule {
                               objcopyName, stripName], toolchainPrefix)
     }
 
+    Rule {
+        name: "Cxx20ModulesRule_GenerateHeaders"
+        condition: forceUseCxxModules
+            && (qbs.toolchain.includes("clang") || qbs.toolchain.includes("gcc")
+                || qbs.toolchain.includes("mingw"))
+        multiplex: true
+        inputs: ["cpp"]
+        outputFileTags: ["compiled-module", "modulemap"]
+        outputArtifacts: Cpp.headerUnitArtifacts(product, inputs)
+        prepare: Gcc.prepareHeaderModules.apply(Gcc, arguments)
+    }
+
     targetLinkerFlags: Gcc.targetFlags("linker", false,
                                        target, targetArch, machineType, qbs.targetOS)
     targetAssemblerFlags: Gcc.targetFlags("assembler", assemblerHasTargetOption,

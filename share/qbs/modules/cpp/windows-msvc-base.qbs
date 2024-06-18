@@ -147,6 +147,16 @@ CppModule {
     }
 
     Rule {
+        name: "Cxx20ModulesRule_GenerateHeaders"
+        condition: forceUseCxxModules && qbs.toolchainType === "msvc"
+        multiplex: true
+        inputs: ["cpp"]
+        outputFileTags: ["compiled-module", "modulemap"]
+        outputArtifacts: Cpp.headerUnitArtifacts(product, inputs)
+        prepare: MSVC.prepareHeaderModules.apply(MSVC, arguments)
+    }
+
+    Rule {
         name: "module info generator"
         condition: forceUseCxxModules
         inputs: "cppm"

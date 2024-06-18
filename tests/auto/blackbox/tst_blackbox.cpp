@@ -2353,6 +2353,8 @@ void TestBlackbox::cxxModules_data()
     QTest::newRow("no-modules") << "no-modules";
     QTest::newRow("extensions") << "extensions";
     QTest::newRow("duplicate-modules") << "duplicate-modules";
+    QTest::newRow("header-unit") << "header-unit";
+    QTest::newRow("header-unit-system") << "header-unit-system";
 }
 
 void TestBlackbox::cxxModules()

@@ -853,6 +853,8 @@ function compilerFlags(project, product, outputs, input, output, explicitlyDepen
     if (opt === 'none')
         args.push('-O0');
     if (input.cpp.forceUseCxxModules) {
+        if (product.qbs.toolchain.includes("clang"))
+            args.push("-Wno-experimental-header-units");
         if (!supportsClangModules(product.qbs.toolchain))
             args.push('-fmodules-ts')
     }
@@ -1122,6 +1124,75 @@ function setResponseFileThreshold(command, product)
 {
     if (Host.os().includes("windows"))
         command.responseFileThreshold = 8000;
+}
+
+function prepareHeaderModules(project, product, inputs, outputs, input, output, explicitlyDependsOn) {
+    var bmis = outputs["compiled-module"] || [];
+    var commands = [];
+    var moduleMap = outputs.modulemap && outputs.modulemap[0];
+    var source = (inputs.cpp || [])[0];
+    var std = (source && source.cpp.cxxLanguageVersion) || "c++20";
+    var clang = product.qbs.toolchain.includes("clang");
+    if (moduleMap) {
+        var writeMap = new JavaScriptCommand();
+        writeMap.mapPath = moduleMap.filePath;
+        writeMap.mapLines = "";
+        // Clang never reads this file. GCC uses it as the module mapper.
+        if (!clang) {
+            writeMap.mapLines = "$root .\n";
+            for (var i = 0; i < bmis.length; ++i) {
+                var mod = bmis[i].cpp.headerUnitName;
+                writeMap.mapLines += Cpp.headerUnitResolvedPath(product, source, mod) + " "
+                        + bmis[i].filePath + "\n";
+            }
+        }
+        writeMap.description = "generating header unit module map";
+        writeMap.highlight = "filegen";
+        writeMap.sourceCode = function() {
+            var file = new TextFile(mapPath, TextFile.WriteOnly);
+            if (mapLines)
+                file.write(mapLines);
+            file.close();
+        };
+        commands.push(writeMap);
+    }
+
+    for (var i = 0; i < bmis.length; ++i) {
+        var artifact = bmis[i];
+        var name = artifact.cpp.headerUnitName;
+        var header = Cpp.headerUnitInnerName(name);
+        // Same driver flags as the TU. Clang rejects a BMI whose target triple differs,
+        // and qbs passes -target ...-macho rather than the driver's default triple.
+        var args = Cpp.collectMiscDriverArguments(source || product);
+        args.push("-std=" + std);
+        if (clang) {
+            args.push("-Wno-experimental-header-units");
+            if (name.charAt(0) === "<") {
+                args.push("-Wno-pragma-system-header-outside-header",
+                          "-xc++-system-header", "--precompile");
+            } else {
+                args.push("-fmodule-header=user");
+                if (source)
+                    args.push(source.cpp.includeFlag + FileInfo.path(source.filePath));
+            }
+            args.push("-o", artifact.filePath, header);
+        } else {
+            args.push("-fmodules-ts", "-fmodule-only");
+            if (moduleMap)
+                args.push("-fmodule-mapper=" + moduleMap.filePath);
+            if (name.charAt(0) === "<")
+                args.push("-fmodule-header=system", "-x", "c++-system-header", header);
+            else
+                args.push("-fmodule-header=user",
+                          Cpp.headerUnitResolvedPath(product, source, name));
+        }
+        var cmd = new Command(product.cpp.compilerPath, args);
+        cmd.description = "compiling header unit " + header;
+        cmd.highlight = "compiler";
+        cmd.jobPool = "compiler";
+        commands.push(cmd);
+    }
+    return commands;
 }
 
 function prepareCompiler(project, product, inputs, outputs, input, output_, explicitlyDependsOn) {

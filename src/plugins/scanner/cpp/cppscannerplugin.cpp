@@ -102,8 +102,24 @@ ScannerScanResult CppScannerPlugin::scan(
         if (modulePath.isEmpty())
             continue;
         requiresModules.append(modulePath);
-        // Convert module name to file path
-        modulePath = modulePath.replace(QLatin1Char(':'), QLatin1Char('-')) + compiledModuleSuffix;
+        // Header units (import <header> / import "header") are not named modules. Their BMI
+        // lives under cxx-modules/headers/ and must not use the raw token as a file name.
+        const bool isHeaderUnit = modulePath.size() > 2
+                                  && ((modulePath.startsWith(QLatin1Char('<'))
+                                       && modulePath.endsWith(QLatin1Char('>')))
+                                      || (modulePath.startsWith(QLatin1Char('"'))
+                                          && modulePath.endsWith(QLatin1Char('"'))));
+        if (isHeaderUnit) {
+            const QString inner = modulePath.mid(1, modulePath.size() - 2);
+            if (modulePath.startsWith(QLatin1Char('"'))) {
+                const QString localPath = baseDir + QLatin1Char('/') + inner;
+                scanResult.dependencies.append(QFile::exists(localPath) ? localPath : inner);
+            }
+            modulePath = QStringLiteral("headers/") + inner + compiledModuleSuffix;
+        } else {
+            modulePath = modulePath.replace(QLatin1Char(':'), QLatin1Char('-'))
+                         + compiledModuleSuffix;
+        }
         scanResult.dependencies.append(modulePath);
     }
 

@@ -172,6 +172,93 @@ function handleClangClArchitectureFlags(product, architecture, flags) {
     }
 }
 
+function prepareHeaderModules(project, product, inputs, outputs, input, output, explicitlyDependsOn) {
+    var bmis = outputs["compiled-module"] || [];
+    var commands = [];
+    var moduleMap = outputs.modulemap && outputs.modulemap[0];
+    var source = (inputs.cpp || [])[0];
+    var config = source || product;
+
+    if (moduleMap) {
+        // MSVC does not use a mapper file; this artifact only orders the rule
+        // before cpp_compiler (same pattern as clang).
+        var writeMap = new JavaScriptCommand();
+        writeMap.mapPath = moduleMap.filePath;
+        writeMap.description = "generating header unit module map";
+        writeMap.highlight = "filegen";
+        writeMap.sourceCode = function() {
+            var file = new TextFile(mapPath, TextFile.WriteOnly);
+            file.close();
+        };
+        commands.push(writeMap);
+    }
+
+    for (var i = 0; i < bmis.length; ++i) {
+        var artifact = bmis[i];
+        var name = artifact.cpp.headerUnitName;
+        var header = Cpp.headerUnitInnerName(name);
+        // Match the TU's define environment so cl does not warn C5050
+        // (_DEBUG / _DLL / _CPPUNWIND) when importing the header unit.
+        var args = Cpp.collectMiscDriverArguments(config);
+        addCxxLanguageVersionFlag(config, args);
+
+        if (config.cpp.enableExceptions) {
+            switch (config.cpp.exceptionHandlingModel) {
+            case "default":
+                args.push("/EHsc");
+                break;
+            case "seh":
+                args.push("/EHa");
+                break;
+            case "externc":
+                args.push("/EHs");
+                break;
+            }
+        }
+
+        var rtl = product.cpp.runtimeLibrary;
+        if (rtl) {
+            rtl = (rtl === "static" ? "/MT" : "/MD");
+            if (product.qbs.enableDebugCode)
+                rtl += "d";
+            args.push(rtl);
+        }
+
+        var includePaths = [];
+        if (source) {
+            includePaths = includePaths.uniqueConcat(Cpp.collectIncludePaths(source));
+            if (name.charAt(0) === '"')
+                includePaths.push(FileInfo.path(source.filePath));
+            var systemIncludePaths = Cpp.collectSystemIncludePaths(source);
+            includePaths = includePaths.uniqueConcat(systemIncludePaths);
+            var defines = Cpp.collectDefines(source);
+            args = args.concat([].uniqueConcat(defines).map(function(define) {
+                return product.cpp.defineFlag + define.replace(/%/g, "%%");
+            }));
+        }
+        args = args.concat(includePaths.map(function(path) {
+            return product.cpp.includeFlag + FileInfo.toWindowsSeparators(path);
+        }));
+
+        args.push("/nologo", "/exportHeader",
+                  "/ifcOutput", FileInfo.toWindowsSeparators(artifact.filePath));
+        if (name.charAt(0) === "<")
+            args.push("/headerName:angle", header);
+        else
+            args.push("/headerName:quote", header);
+
+        var cmd = new Command(product.cpp.compilerPath, args);
+        cmd.description = "compiling header unit " + header;
+        cmd.highlight = "compiler";
+        cmd.jobPool = "compiler";
+        cmd.workingDirectory = product.buildDirectory;
+        cmd.responseFileUsagePrefix = '@';
+        cmd.relevantEnvironmentVariables = ["CL", "_CL_", "INCLUDE"];
+        commands.push(cmd);
+    }
+    return commands;
+}
+
 function prepareCompiler(project, product, inputs, outputs, input, output, explicitlyDependsOn) {
     var i;
     var debugInformation = input.cpp.debugInformation;

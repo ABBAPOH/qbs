@@ -162,6 +162,72 @@ function assemblerOutputArtifacts(input) {
     return artifacts;
 }
 
+function isHeaderImport(mod) {
+    return mod.length > 2
+            && ((mod[0] === '<' && mod[mod.length - 1] === '>')
+                || (mod[0] === '"' && mod[mod.length - 1] === '"'));
+}
+
+function headerUnitInnerName(mod) {
+    return mod.substring(1, mod.length - 1);
+}
+
+// Relative to the product build directory. The cpp scanner looks this up as
+// "headers/<name><suffix>" under the cxx-modules search path.
+function headerUnitFilePath(product, mod) {
+    return FileInfo.joinPaths("cxx-modules", "headers",
+                              headerUnitInnerName(mod) + product.cpp.compiledModuleSuffix);
+}
+
+// GCC's module mapper keys a header unit by the header's canonical path.
+function headerUnitResolvedPath(product, input, mod) {
+    var inner = headerUnitInnerName(mod);
+    var cpp = (input && input.cpp) || product.cpp || {};
+    var dirs = [];
+    if (mod.charAt(0) === '"' && input && input.filePath)
+        dirs.push(FileInfo.path(input.filePath));
+    dirs = dirs.concat(cpp.includePaths || [])
+            .concat(cpp.systemIncludePaths || [])
+            .concat(cpp.distributionIncludePaths || [])
+            .concat(cpp.compilerIncludePaths || []);
+    for (var i = 0; i < dirs.length; ++i) {
+        if (!dirs[i])
+            continue;
+        var candidate = FileInfo.joinPaths(dirs[i], inner);
+        if (File.exists(candidate))
+            return FileInfo.canonicalPath(candidate);
+    }
+    return inner;
+}
+
+function headerUnitArtifacts(product, inputs) {
+    var seen = {};
+    var artifacts = [];
+    var sources = (inputs && inputs.cpp) || [];
+    for (var i = 0; i < sources.length; ++i) {
+        var requiresModules = cxxModuleInformation(sources[i]).requiresModules;
+        for (var j = 0; j < requiresModules.length; ++j) {
+            var mod = requiresModules[j];
+            if (!isHeaderImport(mod) || seen[mod])
+                continue;
+            seen[mod] = true;
+            artifacts.push({
+                filePath: headerUnitFilePath(product, mod),
+                fileTags: ["compiled-module"],
+                cpp: { headerUnitName: mod },
+            });
+        }
+    }
+    if (artifacts.length === 0)
+        return [];
+    // The compiler rule consumes modulemap, which pulls this rule in before it runs.
+    artifacts.push({
+        filePath: FileInfo.joinPaths("cxx-modules", "header-units.modulemap"),
+        fileTags: ["modulemap"],
+    });
+    return artifacts;
+}
+
 function cxxModuleInformation(input) {
     var info = input.qbsScanners && input.qbsScanners["cpp.cpp"];
     if (!info) {
@@ -677,14 +743,26 @@ function prepareModuleMap(input, output, product) {
                 + modulePath(providesModule) + "\n";
         }
 
-        function isHeaderImport(mod) {
-            return mod.length > 2
-                && (mod[0] === '<' && mod[mod.length - 1] === '>'
-                    || mod[0] === '"' && mod[mod.length - 1] === '"')
-        }
-
         function processImport(mod) {
-            if (!isHeaderImport(mod)) {
+            if (isHeaderImport(mod)) {
+                if (product.qbs.toolchain.includes("clang")) {
+                    content += "-fmodule-file=" + FileInfo.joinPaths(
+                        product.buildDirectory, headerUnitFilePath(product, mod)) + "\n";
+                } else if (product.qbs.toolchainType === "gcc"
+                           || product.qbs.toolchainType === "mingw") {
+                    content += headerUnitResolvedPath(product, input, mod) + " "
+                            + FileInfo.joinPaths(product.buildDirectory,
+                                                 headerUnitFilePath(product, mod)) + "\n";
+                } else if (product.qbs.toolchainType === "msvc") {
+                    var headerFlag = mod.charAt(0) === "<"
+                            ? "-headerUnit:angle "
+                            : "-headerUnit:quote ";
+                    content += headerFlag + headerUnitInnerName(mod) + "="
+                            + FileInfo.toWindowsSeparators(FileInfo.joinPaths(
+                                  product.buildDirectory, headerUnitFilePath(product, mod)))
+                            + "\n";
+                }
+            } else {
                 const moduleFile = modulesFromDeps[mod] || modulePath(mod);
                 content += moduleFileOption(mod) + moduleFile + "\n";
 

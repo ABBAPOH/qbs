@@ -146,6 +146,13 @@ static void doScanCppFile(
             return;
         }
 
+        if (tk.is(T_STRING_LITERAL)) {
+            // Quoted header unit: import "header.hpp". Keep the quotes so consumers can tell
+            // this apart from a named module.
+            context.requiresModules << tc.toByteArray(tk);
+            return;
+        }
+
         bool isGlobal = false;
         if (tk.is(T_LESS)) {
             stepLexer();
@@ -163,6 +170,11 @@ static void doScanCppFile(
                 stepLexer();
 
                 mod += '.';
+                mod += tc.toByteArray(tk);
+            } else if (isGlobal && tk.is(T_SLASH)) {
+                stepLexer();
+
+                mod += '/';
                 mod += tc.toByteArray(tk);
             }
         }
