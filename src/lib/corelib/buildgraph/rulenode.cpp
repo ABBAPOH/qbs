@@ -163,10 +163,7 @@ RuleNode::ApplicationResult RuleNode::apply(
 
     const bool mustScan = mustApplyRule || !inputsToScan.empty();
 
-    Set<QString> excludedScanners;
-    for (const QString &scannerId : std::as_const(m_rule->excludedScanners))
-        excludedScanners.insert(scannerId);
-    InputArtifactScanner inputScanner(logger, inputArtifactScanContext, excludedScanners);
+    InputArtifactScanner inputScanner(logger, inputArtifactScanContext);
 
     QElapsedTimer scanTimer;
     scanTimer.start();

@@ -3439,6 +3439,44 @@ void TestBlackbox::scannerItem()
     QCOMPARE(m_qbsStdout.contains("handling file2.in"), successExpected);
 }
 
+void TestBlackbox::scannerApplyOrder()
+{
+    QDir::setCurrent(testDataDir + "/scanner-apply-order");
+    rmDirR(relativeBuildDir());
+    QCOMPARE(runQbs(), 0);
+    QVERIFY2(m_qbsStdout.contains("generating early.out"), m_qbsStdout.constData());
+    QVERIFY2(m_qbsStdout.contains("generating side.out"), m_qbsStdout.constData());
+    QVERIFY2(m_qbsStdout.contains("generating consumer.out"), m_qbsStdout.constData());
+
+    // side.out exists now. Connecting it from the earlier rule would rebuild that rule,
+    // because side.out is newer and the connection is not a cycle.
+    QCOMPARE(runQbs(), 0);
+    QVERIFY2(!m_qbsStdout.contains("generating early.out"), m_qbsStdout.constData());
+    QVERIFY2(!m_qbsStdout.contains("generating side.out"), m_qbsStdout.constData());
+    QVERIFY2(!m_qbsStdout.contains("generating consumer.out"), m_qbsStdout.constData());
+
+    WAIT_FOR_NEW_TIMESTAMP();
+    touch("source.dep");
+    QCOMPARE(runQbs(), 0);
+    QVERIFY2(m_qbsStdout.contains("generating early.out"), m_qbsStdout.constData());
+    QVERIFY2(!m_qbsStdout.contains("generating side.out"), m_qbsStdout.constData());
+    QVERIFY2(m_qbsStdout.contains("generating consumer.out"), m_qbsStdout.constData());
+
+    WAIT_FOR_NEW_TIMESTAMP();
+    touch("side.txt");
+    QCOMPARE(runQbs(), 0);
+    QVERIFY2(!m_qbsStdout.contains("generating early.out"), m_qbsStdout.constData());
+    QVERIFY2(m_qbsStdout.contains("generating side.out"), m_qbsStdout.constData());
+    QVERIFY2(!m_qbsStdout.contains("generating consumer.out"), m_qbsStdout.constData());
+
+    WAIT_FOR_NEW_TIMESTAMP();
+    touch("early.txt");
+    QCOMPARE(runQbs(), 0);
+    QVERIFY2(m_qbsStdout.contains("generating early.out"), m_qbsStdout.constData());
+    QVERIFY2(!m_qbsStdout.contains("generating side.out"), m_qbsStdout.constData());
+    QVERIFY2(m_qbsStdout.contains("generating consumer.out"), m_qbsStdout.constData());
+}
+
 void TestBlackbox::scannerProperties()
 {
     QDir::setCurrent(testDataDir + "/scanner-properties");

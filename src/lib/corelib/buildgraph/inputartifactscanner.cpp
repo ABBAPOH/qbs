@@ -44,6 +44,7 @@
 #include "buildgraph.h"
 #include "depscanner.h"
 #include "projectbuilddata.h"
+#include "rulenode.h"
 #include "rulesevaluationcontext.h"
 #include "transformer.h"
 
@@ -134,11 +135,9 @@ static void resolveDepencency(
         result->filePath = absFilePath;
 }
 
-InputArtifactScanner::InputArtifactScanner(
-    Logger logger, InputArtifactScannerContext *ctx, Set<QString> excludedScanners)
+InputArtifactScanner::InputArtifactScanner(Logger logger, InputArtifactScannerContext *ctx)
     : m_logger(std::move(logger))
     , m_context(ctx)
-    , m_excludedScanners(std::move(excludedScanners))
 {}
 
 /*
@@ -294,10 +293,8 @@ Set<DependencyScanner *> InputArtifactScanner::scannersForArtifact(const Artifac
             }
             cache = std::move(cacheScanners);
         }
-        for (const DependencyScannerPtr &scanner : std::as_const(*cache)) {
-            if (!m_excludedScanners.contains(scanner->id()))
-                scanners += scanner.get();
-        }
+        for (const DependencyScannerPtr &scanner : std::as_const(*cache))
+            scanners += scanner.get();
     }
     return scanners;
 }
@@ -440,6 +437,20 @@ void InputArtifactScanner::handleDependency(Artifact *artifact, ResolvedDependen
         return;
     if (artifactDependency && artifactDependency->transformer == artifact->transformer)
         return;
+
+    // A generated artifact in this product is connected only once its rule has been applied,
+    // or when it is an output of the rule being applied. A rule that runs earlier must not
+    // take edges to outputs that do not exist yet. Source files and other products have no
+    // such ordering and are always connected.
+    if (artifactDependency && artifactDependency->artifactType == Artifact::Generated
+        && artifactDependency->product == product) {
+        RuleNode * const producer = artifactDependency->producer();
+        if (producer != artifact->producer() && !producer->isBuilt()) {
+            qCDebug(lcDepScan) << "skipping dependency" << dependency.filePath
+                               << "from a rule that has not been applied yet";
+            return;
+        }
+    }
 
     if (fileDependency) {
         artifact->fileDependencies << fileDependency;

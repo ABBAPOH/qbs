@@ -99,8 +99,7 @@ class InputArtifactScannerContext
 class InputArtifactScanner
 {
 public:
-    InputArtifactScanner(
-        Logger logger, InputArtifactScannerContext *ctx, Set<QString> excludedScanners = {});
+    InputArtifactScanner(Logger logger, InputArtifactScannerContext *ctx);
 
     bool scan(const ArtifactSet &inputArtifacts);
     bool updateDependencies(Artifact *artifact);
@@ -130,7 +129,6 @@ private:
 private:
     Logger m_logger;
     InputArtifactScannerContext *m_context;
-    const Set<QString> m_excludedScanners;
 };
 
 } // namespace Internal

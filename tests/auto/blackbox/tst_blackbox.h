@@ -337,6 +337,7 @@ private slots:
     void sanitizer();
     void scannerItem_data();
     void scannerItem();
+    void scannerApplyOrder();
     void scannerProperties();
     void scanAuxiliaryInputs();
     void scannerChangeTracking();
