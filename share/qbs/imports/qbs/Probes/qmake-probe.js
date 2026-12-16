@@ -211,6 +211,7 @@ function guessMinimumWindowsVersion(qtProps) {
 function fillEntryPointLibs(qtProps, debug) {
     result = [];
     var isMinGW = ProviderUtils.isMinGwQt(qtProps);
+    var isApple = qtProps.mkspecName.contains("macx");
 
     // Some Linux distributions rename the qtmain library.
     var qtMainCandidates = ["qtmain"];
@@ -222,12 +223,17 @@ function fillEntryPointLibs(qtProps, debug) {
     for (var i = 0; i < qtMainCandidates.length; ++i) {
         var baseNameCandidate = qtMainCandidates[i];
         var qtmain = qtProps.libraryPath + '/';
-        if (isMinGW)
+        if (isMinGW || isApple)
             qtmain += "lib";
         qtmain += baseNameCandidate + qtProps.qtLibInfix;
-        if (debug && ProviderUtils.qtNeedsDSuffix(qtProps))
+        if (isApple) {
+            if (qtProps.buildVariant.contains("debug")
+                    && (!qtProps.buildVariant.contains("release") || debug))
+                qtmain += "_debug";
+        } else if (debug && ProviderUtils.qtNeedsDSuffix(qtProps)) {
             qtmain += 'd';
-        if (isMinGW) {
+        }
+        if (isMinGW || isApple) {
             qtmain += ".a";
         } else {
             qtmain += ".lib";
@@ -342,12 +348,15 @@ function getQtProperties(qmakeFilePath) {
     if (!File.exists(qtProps.mkspecPath))
         throw "mkspec '" + FileInfo.toNativeSeparators(qtProps.mkspecPath) + "' does not exist";
 
-    // Starting with qt 5.14, android sdk provides multi-abi
-    if (Utilities.versionCompare(qtProps.qtVersion, "5.14.0") >= 0
-            && qtProps.mkspecPath.contains("android")) {
-        var qdeviceContent = readFileContent(FileInfo.joinPaths(qtProps.mkspecBasePath,
-                                                                "qdevice.pri"));
-        qtProps.androidAbis = configVariable(qdeviceContent, "DEFAULT_ANDROID_ABIS").split(' ');
+    var qdevicePriPath = FileInfo.joinPaths(qtProps.mkspecBasePath, "qdevice.pri");
+    if (File.exists(qdevicePriPath)) {
+        var qdeviceContent = readFileContent(qdevicePriPath);
+        qtProps.appleSdk = configVariable(qdeviceContent, "QMAKE_MAC_SDK");
+        // Starting with qt 5.14, android sdk provides multi-abi
+        if (Utilities.versionCompare(qtProps.qtVersion, "5.14.0") >= 0
+                && qtProps.mkspecPath.contains("android")) {
+            qtProps.androidAbis = configVariable(qdeviceContent, "DEFAULT_ANDROID_ABIS").split(' ');
+        }
     }
 
     // determine MSVC version
@@ -379,12 +388,17 @@ function getQtProperties(qmakeFilePath) {
 
     // Set the minimum operating system versions appropriate for this Qt version
     qtProps.windowsVersion = guessMinimumWindowsVersion(qtProps);
-    if (qtProps.windowsVersion) {    // Is target OS Windows?
+    if (qtProps.windowsVersion
+            || (Utilities.versionCompare(qtProps.qtVersion, "6.12") >= 0
+                && (qtProps.mkspecName.contains("-ios")
+                    || qtProps.mkspecName.contains("-tvos")
+                    || qtProps.mkspecName.contains("-watchos")))) {
         if (qtProps.buildVariant.contains("debug"))
             qtProps.entryPointLibsDebug = fillEntryPointLibs(qtProps, true);
         if (qtProps.buildVariant.contains("release"))
             qtProps.entryPointLibsRelease = fillEntryPointLibs(qtProps, false);
-    } else if (qtProps.mkspecPath.contains("macx")) {
+    }
+    if (qtProps.mkspecPath.contains("macx")) {
         if (qtProps.qtMajorVersion >= 5) {
             // Since Qt 6.7.1, QMAKE_MACOSX|IOS_DEPLOYMENT_TARGET is no longer present in
             // qmake.conf. But it is also present in qconfig.pri, so first try to read it from there
