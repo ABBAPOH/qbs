@@ -187,7 +187,9 @@ Module {
     }
     cpp.staticLibraries: {
         var libs = [];
-        if (qbs.targetOS.contains('windows') && !product.consoleApplication) {
+        if ((qbs.targetOS.contains("windows") && !product.consoleApplication)
+                || (qbs.targetOS.containsAny(["ios", "tvos", "watchos"])
+                    && Utilities.versionCompare(version, "6.12") >= 0)) {
             libs = libs.concat(qtBuildVariant === "debug"
                                ? @entryPointLibsDebug@ : @entryPointLibsRelease@);
         }

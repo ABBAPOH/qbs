@@ -87,13 +87,18 @@ function qbsTargetPlatformFromQtMkspec(qtProps) {
     if (mkspec.startsWith("linux-"))
         return "linux";
     if (mkspec.startsWith("macx-")) {
+        var platform;
         if (mkspec.startsWith("macx-ios-"))
-            return "ios";
-        if (mkspec.startsWith("macx-tvos-"))
-            return "tvos";
-        if (mkspec.startsWith("macx-watchos-"))
-            return "watchos";
-        return "macos";
+            platform = "ios";
+        else if (mkspec.startsWith("macx-tvos-"))
+            platform = "tvos";
+        else if (mkspec.startsWith("macx-watchos-"))
+            platform = "watchos";
+        else
+            return "macos";
+        if (qtProps.appleSdk && qtProps.appleSdk.contains("simulator"))
+            platform += "-simulator";
+        return platform;
     }
     if (mkspec.startsWith("netbsd-"))
         return "netbsd";
