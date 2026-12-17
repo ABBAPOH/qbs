@@ -6,6 +6,7 @@ Project {
     minimumQbsVersion: "1.8"
     condition: xcodeVersion
     property string xcodeVersion
+    property string profileArchitecture: qbs.architecture
 
     CppApplication {
         Depends { name: "singlelib" }
@@ -24,7 +25,7 @@ Project {
         // Turn off multiplexing
         aggregate: false
         multiplexByQbsProperties: []
-        qbs.architecture: Helpers.getNewArch(qbs, project.xcodeVersion)
+        qbs.architecture: Helpers.getNewArch(qbs, project.xcodeVersion, project.profileArchitecture)
 
         install: true
         installDebugInformation: false
@@ -43,7 +44,7 @@ Project {
 
         // Force aggregation when not needed
         aggregate: true
-        qbs.architectures: [Helpers.getNewArch(qbs, project.xcodeVersion)]
+        qbs.architectures: [Helpers.getNewArch(qbs, project.xcodeVersion, project.profileArchitecture)]
         qbs.buildVariants: ["release"]
 
         install: true
@@ -63,7 +64,7 @@ Project {
         // Turn off multiplexing
         aggregate: false
         multiplexByQbsProperties: []
-        qbs.architecture: Helpers.getNewArch(qbs, project.xcodeVersion)
+        qbs.architecture: Helpers.getNewArch(qbs, project.xcodeVersion, project.profileArchitecture)
 
         install: true
         installDebugInformation: false
@@ -94,8 +95,8 @@ Project {
         cpp.rpaths: [cpp.rpathOrigin + "/../../../"]
         cpp.minimumMacosVersion: "10.6"
         cpp.minimumIosVersion: "8.0"
-        qbs.architectures: Helpers.getArchitectures(qbs, project.xcodeVersion)
-        qbs.architecture: Helpers.getNewArch(qbs, project.xcodeVersion)
+        qbs.architectures: Helpers.getArchitectures(qbs, project.xcodeVersion, project.profileArchitecture)
+        qbs.architecture: Helpers.getNewArch(qbs, project.xcodeVersion, project.profileArchitecture)
         multiplexByQbsProperties: Helpers.enableOldArch(qbs, project.xcodeVersion)
                                   ? ["architectures", "buildVariants"]
                                   : ["buildVariants"]
@@ -115,7 +116,7 @@ Project {
         cpp.rpaths: [cpp.rpathOrigin + "/../../../"]
         cpp.minimumMacosVersion: "10.6"
         cpp.minimumIosVersion: "8.0"
-        qbs.architectures: Helpers.getArchitectures(qbs, project.xcodeVersion)
+        qbs.architectures: Helpers.getArchitectures(qbs, project.xcodeVersion, project.profileArchitecture)
         qbs.buildVariants: ["debug", "profiling"]
 
         install: true
@@ -132,7 +133,7 @@ Project {
         cpp.minimumIosVersion: "8.0"
         cpp.sonamePrefix: qbs.targetOS.includes("darwin") ? "@rpath" : undefined
         cpp.defines: ["VARIANT=" + Utilities.cStringQuote(qbs.buildVariant)]
-        qbs.architectures: Helpers.getArchitectures(qbs, project.xcodeVersion)
+        qbs.architectures: Helpers.getArchitectures(qbs, project.xcodeVersion, project.profileArchitecture)
         qbs.buildVariants: ["release", "debug", "profiling"]
 
         install: true
@@ -149,7 +150,7 @@ Project {
         cpp.minimumIosVersion: "8.0"
         cpp.sonamePrefix: qbs.targetOS.includes("darwin") ? "@rpath" : undefined
         cpp.defines: ["VARIANT=" + Utilities.cStringQuote(qbs.buildVariant)]
-        qbs.architectures: Helpers.getArchitectures(qbs, project.xcodeVersion)
+        qbs.architectures: Helpers.getArchitectures(qbs, project.xcodeVersion, project.profileArchitecture)
         qbs.buildVariants: ["debug", "profiling"]
 
         install: true
@@ -166,7 +167,7 @@ Project {
         cpp.minimumIosVersion: "8.0"
         cpp.sonamePrefix: "@rpath"
         cpp.defines: ["VARIANT=" + Utilities.cStringQuote(qbs.buildVariant)]
-        qbs.architectures: Helpers.getArchitectures(qbs, project.xcodeVersion)
+        qbs.architectures: Helpers.getArchitectures(qbs, project.xcodeVersion, project.profileArchitecture)
         qbs.buildVariants: ["debug", "profiling"]
         install: true
         installDebugInformation: false
@@ -180,7 +181,7 @@ Project {
         cpp.minimumIosVersion: "8.0"
         cpp.sonamePrefix: "@rpath"
         cpp.defines: ["VARIANT=" + Utilities.cStringQuote(qbs.buildVariant)]
-        qbs.architectures: Helpers.getArchitectures(qbs, project.xcodeVersion)
+        qbs.architectures: Helpers.getArchitectures(qbs, project.xcodeVersion, project.profileArchitecture)
         qbs.buildVariants: ["debug", "profiling"]
         install: true
         installDebugInformation: false

@@ -43,12 +43,12 @@ function enableOldArch(qbs, xcodeVersion) {
                 && Utilities.versionCompare(xcodeVersion, "14") < 0)
 }
 
-function getNewArch(qbs, xcodeVersion) {
+function getNewArch(qbs, xcodeVersion, architecture) {
     const isNewXcode = xcodeVersion && Utilities.versionCompare(xcodeVersion, "12.2") >= 0;
     if (qbs.targetOS.includes("macos"))
         return isNewXcode ? "arm64" : "x86_64";
     else if (qbs.targetOS.includes("ios-simulator"))
-        return "x86_64";
+        return architecture || qbs.architecture || "x86_64";
     else if (qbs.targetOS.includes("ios"))
         return "arm64"
     else if (qbs.targetOS.includes("tvos"))
@@ -58,19 +58,19 @@ function getNewArch(qbs, xcodeVersion) {
     throw "unsupported targetOS: " + qbs.targetOS;
 }
 
-function getOldArch(qbs, xcodeVersion) {
+function getOldArch(qbs, xcodeVersion, architecture) {
     if (qbs.targetOS.includes("macos"))
         return xcodeVersion
                 && Utilities.versionCompare(xcodeVersion, "12.2") >= 0 ? "x86_64" : "x86";
     else if (qbs.targetOS.includes("ios-simulator"))
-        return "x86"
+        return (architecture || qbs.architecture) === "arm64" ? "x86_64" : "x86";
     else if (qbs.targetOS.includes("ios"))
         return "armv7a"
     throw "unsupported targetOS: " + qbs.targetOS;
 }
 
-function getArchitectures(qbs, xcodeVersion) {
+function getArchitectures(qbs, xcodeVersion, architecture) {
     return enableOldArch(qbs, xcodeVersion)
-            ? [getOldArch(qbs, xcodeVersion), getNewArch(qbs, xcodeVersion)]
-            : [getNewArch(qbs, xcodeVersion)];
+            ? [getOldArch(qbs, xcodeVersion, architecture), getNewArch(qbs, xcodeVersion, architecture)]
+            : [getNewArch(qbs, xcodeVersion, architecture)];
 }

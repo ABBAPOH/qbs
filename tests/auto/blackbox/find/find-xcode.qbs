@@ -6,7 +6,7 @@ Product {
         // on Apple silicon, apps are signed by default
         return Host.architecture() === "arm64"
                && (qbs.targetOS.includes("macos")
-                || qbs.targetOS.includes("ios-simulator") && qbs.targetArchitecture === "arm64")
+                || qbs.targetOS.includes("ios-simulator") && qbs.architecture === "arm64")
     }
     Depends { name: "xcode"; required: false }
     type: ["json"]
