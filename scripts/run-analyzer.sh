@@ -109,7 +109,7 @@ python3 -c "${SCRIPT}" analyzer/compile_commands.json
 EXCLUDE_HEADER_FILTER=""
 CLANG_TIDY_MAJOR=$("${CLANG_TIDY}" --version | sed -n 's/.*version \([0-9][0-9]*\).*/\1/p' | head -1)
 if [ "${CLANG_TIDY_MAJOR:-0}" -ge 19 ]; then
-    EXCLUDE_HEADER_FILTER=" -exclude-header-filter=(Token|qml.*_p|lsp/algorithm)\\.h$"
+    EXCLUDE_HEADER_FILTER=" -exclude-header-filter=(Token|qml.*_p|lsp/algorithm|propagate_const)\\.h$"
 fi
 
 # Do not wrap the regexes in extra quotes: those quotes become part of the pattern.

@@ -5,6 +5,7 @@ QbsProduct {
     Depends { name: "cpp" }
     Depends { name: "Exporter.pkgconfig"; condition: generatePkgConfigFile }
     Depends { name: "Exporter.qbs"; condition: generateQbsModule }
+    Depends { name: "propagate_const" }
     Depends { name: "span" }
 
     property string visibilityType: staticBuild ? "static" : "dynamic"
@@ -59,6 +60,7 @@ QbsProduct {
     Export {
         Depends { name: "cpp" }
         Depends { name: "Qt"; submodules: ["core"] }
+        Depends { name: "propagate_const" }
         Depends { name: "span" }
 
         Properties {

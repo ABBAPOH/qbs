@@ -476,7 +476,6 @@ QbsLibrary {
             "progressobserver.cpp",
             "progressobserver.h",
             "projectgeneratormanager.cpp",
-            "propagate_const.h",
             "qbsassert.cpp",
             "qbsassert.h",
             "qbspluginmanager.cpp",

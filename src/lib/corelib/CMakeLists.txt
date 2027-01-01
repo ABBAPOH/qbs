@@ -369,7 +369,6 @@ set(TOOLS_SOURCES
     progressobserver.cpp
     progressobserver.h
     projectgeneratormanager.cpp
-    propagate_const.h
     qbsassert.cpp
     qbsassert.h
     qbspluginmanager.cpp
@@ -479,6 +478,7 @@ add_qbs_library(qbscore
         qbsquickjs
     PUBLIC_DEPENDS
         Qt${QT_VERSION_MAJOR}::Core
+        propagate_const
         span
         ${EXTERNAL_DEPENDS}
     INCLUDES

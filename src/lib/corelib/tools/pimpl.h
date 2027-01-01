@@ -40,7 +40,8 @@
 #ifndef PIMPL_H
 #define PIMPL_H
 
-#include <tools/propagate_const.h>
+#include <propagate_const.h>
+
 #include <memory>
 
 namespace qbs {
