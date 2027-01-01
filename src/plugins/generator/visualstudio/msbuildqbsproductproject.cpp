@@ -375,7 +375,7 @@ void MSBuildQbsProductProject::addFiles(const GeneratableProject &project,
             const auto sourceArtifacts = group.allSourceArtifacts();
             for (const auto &sourceArtifact : sourceArtifacts) {
                 const auto filePath = sourceArtifact.filePath();
-                if (sourceFileNodes.find(filePath) == sourceFileNodes.end()) {
+                if (sourceFileNodes.contains(filePath)) {
                     sourceFileNodes.insert({
                         filePath,
                         fileItemForFileTags(sourceArtifact.fileTags(), itemGroup)

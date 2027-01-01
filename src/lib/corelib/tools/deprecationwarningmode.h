@@ -46,7 +46,7 @@
 
 namespace qbs {
 
-enum class DeprecationWarningMode { Error, On, BeforeRemoval, Off, Sentinel = Off };
+enum class DeprecationWarningMode { Error = 0, On = 1, BeforeRemoval = 2, Off = 3, Sentinel = Off };
 
 QBS_EXPORT DeprecationWarningMode defaultDeprecationWarningMode();
 QBS_EXPORT QString deprecationWarningModeName(DeprecationWarningMode mode);

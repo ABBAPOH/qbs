@@ -58,7 +58,6 @@
 
 #include <QtCore/qdir.h>
 #include <QtCore/qprocess.h>
-#include <QtCore/qprocess.h>
 #include <QtCore/qtemporaryfile.h>
 #include <QtCore/qvariant.h>
 

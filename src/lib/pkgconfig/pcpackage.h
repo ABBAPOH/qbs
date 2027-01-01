@@ -189,17 +189,6 @@ std::string_view fileName(std::string_view filePath);
 std::string_view completeBaseName(std::string_view filePath);
 std::string_view parentPath(std::string_view path);
 
-inline bool startsWith(std::string_view haystack, std::string_view needle)
-{
-    return haystack.size() >= needle.size() && haystack.compare(0, needle.size(), needle) == 0;
-}
-
-inline bool endsWith(std::string_view haystack, std::string_view needle)
-{
-    return haystack.size() >= needle.size()
-            && haystack.compare(haystack.size() - needle.size(), needle.size(), needle) == 0;
-}
-
 } // namespace Internal
 
 } // namespace qbs

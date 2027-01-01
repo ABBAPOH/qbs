@@ -548,8 +548,7 @@ void DependenciesResolver::updateModule(
     module.versionRange.narrowDown(dependency.versionRange);
     module.required |= dependency.requiredGlobally;
     module.minimal &= dependency.minimal;
-    if (dependsChainLength() > module.maxDependsChainLength)
-        module.maxDependsChainLength = dependsChainLength();
+    module.maxDependsChainLength = std::max(module.maxDependsChainLength, dependsChainLength());
 }
 
 int DependenciesResolver::dependsChainLength()

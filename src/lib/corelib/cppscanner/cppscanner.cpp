@@ -272,7 +272,7 @@ bool scanCppFile(
 #ifdef Q_OS_UNIX
     QString filePathS = context.fileName;
 
-    context.fd = ::open(qPrintable(filePathS), O_RDONLY);
+    context.fd = ::open(qPrintable(filePathS), O_RDONLY | O_CLOEXEC);
     if (context.fd == -1) {
         context.fd = 0;
         return false;

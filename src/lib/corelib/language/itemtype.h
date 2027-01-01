@@ -45,7 +45,7 @@
 namespace qbs {
 namespace Internal {
 
-enum class ItemType {
+enum class ItemType { // NOLINT(readability-enum-initial-value)
     // Actual user-visible items.
     FirstActualItem,
     Artifact = FirstActualItem,

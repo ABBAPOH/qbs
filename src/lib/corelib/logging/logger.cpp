@@ -77,7 +77,7 @@ LogWriter::~LogWriter()
         m_logSink->printMessage(m_level, m_message, m_tag, m_force);
 }
 
-const LogWriter &LogWriter::operator=(const LogWriter &other)
+const LogWriter &LogWriter::operator=(const LogWriter &other) // NOLINT
 {
     if (this == &other) // Self assignment guard.
         return *this;

@@ -61,6 +61,7 @@ class ValueHandler
 {
 public:
     T handle(Value *v);
+    virtual ~ValueHandler() = default;
 
 private:
     virtual T doHandle(JSSourceValue *value) = 0;

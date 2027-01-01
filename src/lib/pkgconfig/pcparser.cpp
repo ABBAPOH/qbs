@@ -51,8 +51,6 @@ namespace qbs {
 
 using Internal::completeBaseName;
 using Internal::parentPath;
-using Internal::startsWith;
-using Internal::endsWith;
 
 namespace {
 
@@ -419,11 +417,11 @@ std::string PcParser::trimAndSubstitute(const PcPackage &pkg, std::string_view s
     std::string result;
 
     while (!str.empty()) {
-        if (startsWith(str, "$$")) {
+        if (str.starts_with("$$")) {
             // escaped $
             result += '$';
             str.remove_prefix(2); // cut "$$"
-        } else if (startsWith(str, "${")) {
+        } else if (str.starts_with("${")) {
             // variable
             str.remove_prefix(2); // cut "${"
             const auto it = std::find(str.begin(), str.end(), '}');
@@ -526,13 +524,13 @@ std::vector<PcPackage::Flag> PcParser::doParseLibs(const std::vector<std::string
         std::string_view arg(escapedArgument);
 
         // -lib: is used by the C# compiler for libs; it's not an -l flag.
-        if (startsWith(arg, "-l") && !startsWith(arg, "-lib:")) {
+        if (arg.starts_with("-l") && !arg.starts_with("-lib:")) {
             arg.remove_prefix(2);
             arg = trimmed(arg);
 
             flag.type = PcPackage::Flag::Type::LibraryName;
             flag.value += arg;
-        } else if (startsWith(arg, "-L")) {
+        } else if (arg.starts_with("-L")) {
             arg.remove_prefix(2);
             arg = trimmed(arg);
 
@@ -547,14 +545,14 @@ std::vector<PcPackage::Flag> PcParser::doParseLibs(const std::vector<std::string
             flag.type = PcPackage::Flag::Type::Framework;
             flag.value += framework;
             ++it;
-        } else if (startsWith(arg, "-F")) {
+        } else if (arg.starts_with("-F")) {
             arg.remove_prefix(2);
             arg = trimmed(arg);
 
             flag.type = PcPackage::Flag::Type::FrameworkPath;
             flag.value += arg;
 
-        } else if (!startsWith(arg, "-") && (endsWith(arg, ".a") || endsWith(arg, ".lib"))) {
+        } else if (!arg.starts_with("-") && (arg.ends_with(".a") || arg.ends_with(".lib"))) {
             flag.type = PcPackage::Flag::Type::StaticLibraryName;
             flag.value += arg;
         } else if (!arg.empty()) {
@@ -591,13 +589,13 @@ void PcParser::parseCFlags(PcPackage &pkg, std::string_view str)
         const auto escapedArgument = trimmed(*it);
         std::string_view arg(escapedArgument);
 
-        if (startsWith(arg, "-I")) {
+        if (arg.starts_with("-I")) {
             arg.remove_prefix(2);
             arg = trimmed(arg);
 
             flag.type = PcPackage::Flag::Type::IncludePath;
             flag.value += arg;
-        } else if (startsWith(arg, "-D")) {
+        } else if (arg.starts_with("-D")) {
             arg.remove_prefix(2);
             arg = trimmed(arg);
 

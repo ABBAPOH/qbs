@@ -448,8 +448,9 @@ void ProjectPrivate::addFiles(const ProductData &product, const GroupData &group
     // due to conditions.
     for (const GroupPtr &group : std::as_const(groupContext.resolvedGroups)) {
         for (const QString &filePath : std::as_const(filesContext.absoluteFilePaths)) {
-            if (group->files) {
-                for (const auto &sa : *group->files) {
+            const auto &files = group->files;
+            if (files) {
+                for (const auto &sa : *files) {
                     if (sa->absoluteFilePath == filePath) {
                         throw ErrorInfo(Tr::tr("File '%1' already exists in group '%2'.")
                                             .arg(filePath, group->name));
@@ -497,8 +498,9 @@ void ProjectPrivate::removeFiles(const ProductData &product, const GroupData &gr
     }
     QStringList filesNotFound = filesContext.absoluteFilePaths;
     std::vector<SourceArtifactPtr> sourceArtifacts;
-    QBS_ASSERT(groupContext.resolvedGroups.front()->files, return);
-    for (const SourceArtifactPtr &sa : *groupContext.resolvedGroups.front()->files) {
+    const auto &files = groupContext.resolvedGroups.front()->files;
+    QBS_ASSERT(files, return);
+    for (const SourceArtifactPtr &sa : *files) {
         if (filesNotFound.removeOne(sa->absoluteFilePath))
             sourceArtifacts << sa;
     }

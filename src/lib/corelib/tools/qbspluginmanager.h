@@ -82,9 +82,11 @@ private:
         return true; \
     }();
 #else
+// NOLINTBEGIN(bugprone-macro-parentheses)
 #define QBS_REGISTER_STATIC_PLUGIN(exportmacro, name, load, unload) \
     exportmacro void QbsPluginLoad() { load(); } \
     exportmacro void QbsPluginUnload() { unload(); }
+// NOLINTEND(bugprone-macro-parentheses)
 #endif
 
 #endif

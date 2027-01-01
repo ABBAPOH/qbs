@@ -95,7 +95,7 @@ bool QrcScannerFile::open(const QString &filePath)
     close();
 
 #ifdef Q_OS_UNIX
-    fd = ::open(qPrintable(filePath), O_RDONLY);
+    fd = ::open(qPrintable(filePath), O_RDONLY | O_CLOEXEC);
     if (fd == -1) {
         fd = 0;
         return false;

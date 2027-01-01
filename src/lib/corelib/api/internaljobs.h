@@ -155,12 +155,13 @@ public:
     const QVector<ResolvedProductPtr> &products() const { return m_products; }
     const TopLevelProjectPtr &project() const { return m_project; }
 
+    ~BuildGraphTouchingJob() override;
+
 signals:
     void reportProcessResult(const qbs::ProcessResult &result);
 
 protected:
     BuildGraphTouchingJob(const Logger &logger, QObject *parent = nullptr);
-    ~BuildGraphTouchingJob() override;
 
     void setup(const TopLevelProjectPtr &project, const QVector<ResolvedProductPtr> &products,
                bool dryRun);

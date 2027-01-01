@@ -119,7 +119,7 @@ void ModulePropertyMerger::doFinalMerge()
     const auto collectDependentItems =
         [&itemsToInvalidate, &visitedItems](const Item *item, const auto &collect) -> bool
     {
-        const bool alreadyInSet = itemsToInvalidate.count(item);
+        const bool alreadyInSet = itemsToInvalidate.contains(item);
         if (!visitedItems.insert(item).second) // item handled already
             return alreadyInSet;
         bool addItem = false;

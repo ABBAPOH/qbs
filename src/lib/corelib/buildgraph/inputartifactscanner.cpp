@@ -257,6 +257,8 @@ void InputArtifactScanner::updateInputArtifactDependencies(
             const auto &scanData = scanForScannerFileDependencies(
                 scanner, inputArtifact, file, scannerCacheItem);
 
+            QBS_ASSERT(scannerCacheItem, return);
+
             resolveScanResultDependencies(
                 artifact,
                 inputArtifact,

@@ -196,8 +196,7 @@ void ProductsResolver::initializeLoaderStatePool()
     const int maxConcurrency = std::thread::hardware_concurrency();
     if (maxConcurrency > 0 && maxConcurrency < m_maxJobCount)
         m_maxJobCount = maxConcurrency;
-    if (m_maxJobCount > topLevelProject.productsToHandleCount())
-        m_maxJobCount = topLevelProject.productsToHandleCount();
+    m_maxJobCount = std::min(m_maxJobCount, topLevelProject.productsToHandleCount());
 
     // The number of engines and loader states we need to allocate here is one less than the
     // total number of concurrent jobs, as we already have one loader state that we can re-use.
