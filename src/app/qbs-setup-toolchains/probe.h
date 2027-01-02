@@ -95,10 +95,8 @@ bool isSameExecutable(const QString &exe1, const QString &exe2);
 using MacrosMap = QMap<QString, QString>;
 MacrosMap dumpMacros(const std::function<QStringList()> &func);
 
-namespace std {
-
 template<>
-struct hash<ToolchainInstallInfo>
+struct std::hash<ToolchainInstallInfo>
 {
     std::size_t operator()(const ToolchainInstallInfo &v) const noexcept
     {
@@ -108,7 +106,5 @@ struct hash<ToolchainInstallInfo>
         return seed;
     }
 };
-
-} // namespace std
 
 #endif // Header guard

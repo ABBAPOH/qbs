@@ -42,6 +42,8 @@
 
 #include <algorithm>
 #include <iterator>
+#include <tuple>
+#include <utility>
 
 namespace qbs {
 namespace Internal {
@@ -252,6 +254,24 @@ size_t hashRange(R &&range)
 {
     return hashRange(std::begin(range), std::end(range));
 }
+
+struct PairHash
+{
+    template<typename T1, typename T2>
+    size_t operator()(const std::pair<T1, T2> &pair) const noexcept
+    {
+        return hashCombine(pair.first, pair.second);
+    }
+};
+
+struct TupleHash
+{
+    template<typename... Ts>
+    size_t operator()(const std::tuple<Ts...> &tuple) const noexcept
+    {
+        return std::apply([](const Ts &...values) { return hashCombine(values...); }, tuple);
+    }
+};
 
 // based on qcontainertools_impl.h
 template<typename Iterator>

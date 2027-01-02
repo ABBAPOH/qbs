@@ -87,7 +87,7 @@ class InputArtifactScannerContext
     // but differ in their tags must therefore not share an entry.
     using PropertiesCacheKey = std::pair<PropertyMapConstPtr, QStringList /*file tags*/>;
 
-    std::unordered_map<PropertiesCacheKey, ScannerKeyCache> cachePerProperties;
+    std::unordered_map<PropertiesCacheKey, ScannerKeyCache, PairHash> cachePerProperties;
     std::unordered_map<Artifact *, ScannerKeyCache> cachePerFile;
 
     using DependencyScannerCacheItem = std::optional<QList<DependencyScannerPtr>>;

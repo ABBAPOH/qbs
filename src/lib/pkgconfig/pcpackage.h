@@ -193,14 +193,13 @@ std::string_view parentPath(std::string_view path);
 
 } // namespace qbs
 
-namespace std {
-template<> struct hash<qbs::PcPackage::Flag>
+template<>
+struct std::hash<qbs::PcPackage::Flag>
 {
     size_t operator()(const qbs::PcPackage::Flag &v) const noexcept
     {
-        return hash<std::string>()(v.value) + size_t(v.type);
+        return std::hash<std::string>()(v.value) + size_t(v.type);
     }
 };
-} // namespace std
 
 #endif // PC_PACKAGE_H

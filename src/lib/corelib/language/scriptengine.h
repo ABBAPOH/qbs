@@ -408,7 +408,7 @@ private:
     QHash<QString, JSValue> m_stringCache;
     QHash<QString, int> m_fileIdMap;
     using ByteCodeCacheKey = std::tuple<int, int, int>; // (fileId, line, column)
-    std::unordered_map<ByteCodeCacheKey, JSValue> m_byteCodeCache;
+    std::unordered_map<ByteCodeCacheKey, JSValue, TupleHash> m_byteCodeCache;
     QHash<quintptr, JSValue> m_jsValueCache;
     QHash<JSValue, int> m_evalResults;
     std::vector<JSValue *> m_externallyCachedValues;

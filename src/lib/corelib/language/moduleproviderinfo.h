@@ -97,7 +97,8 @@ using ModuleProvidersCacheKey = std::tuple<
     QVariantMap /*qbsModule*/,
     int /*lookup*/
 >;
-using ModuleProvidersCache = std::unordered_map<ModuleProvidersCacheKey, ModuleProviderInfo>;
+using ModuleProvidersCache
+    = std::unordered_map<ModuleProvidersCacheKey, ModuleProviderInfo, TupleHash>;
 
 // Persistent info stored between sessions
 class StoredModuleProviderInfo

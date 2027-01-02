@@ -68,11 +68,8 @@ using Links = QList<Link>;
 
 } // namespace lsp::Utils
 
-namespace std {
-
-template<> struct hash<lsp::Utils::Link>
+template<>
+struct std::hash<lsp::Utils::Link>
 {
     size_t operator()(const lsp::Utils::Link &fn) const { return qHash(fn); }
 };
-
-} // std

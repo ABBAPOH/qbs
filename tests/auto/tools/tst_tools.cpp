@@ -73,16 +73,6 @@
 using namespace qbs;
 using namespace qbs::Internal;
 
-namespace std {
-template<typename T> struct hash<std::vector<T>>
-{
-    std::size_t operator()(const std::vector<T> &v) const noexcept
-    {
-        return hashRange(v);
-    }
-};
-} // namespace std
-
 TestTools::TestTools(Settings *settings)
     : m_settings(settings), testDataDir(testWorkDir("tools"))
 {
@@ -1397,7 +1387,7 @@ void TestTools::hash_tuple()
     Key key1{10, 20};
     Key key2{30, 40};
 
-    std::unordered_map<Key, int> map;
+    std::unordered_map<Key, int, TupleHash> map;
     map.insert({key1, 1});
     map.insert({key2, 2});
 
@@ -1409,12 +1399,16 @@ void TestTools::hash_tuple()
 void TestTools::hash_range()
 {
     using Key = std::vector<int>;
+    struct VectorHash
+    {
+        std::size_t operator()(const Key &v) const noexcept { return hashRange(v); }
+    };
 
     Key key0;
     Key key1{1};
     Key key2{1, 2};
 
-    std::unordered_map<Key, int> map;
+    std::unordered_map<Key, int, VectorHash> map;
     map.insert({key1, 1});
     map.insert({key2, 2});
 

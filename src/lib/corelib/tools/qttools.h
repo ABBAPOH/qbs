@@ -50,41 +50,15 @@
 #include <QtCore/qvariant.h>
 
 #include <functional>
+#include <limits>
+#include <tuple>
 
 QT_BEGIN_NAMESPACE
 class QProcessEnvironment;
 QT_END_NAMESPACE
 
-namespace std {
-template<typename T1, typename T2> struct hash<std::pair<T1, T2>>
-{
-    size_t operator()(const pair<T1, T2> &x) const
-    {
-        return std::hash<T1>()(x.first) ^ std::hash<T2>()(x.second);
-    }
-};
-
-template <typename... Ts>
-struct hash<std::tuple<Ts...>>
-{
-private:
-    template<std::size_t... Ns>
-    static size_t helper(std::index_sequence<Ns...>, const std::tuple<Ts...> &tuple) noexcept
-    {
-        size_t seed = 0;
-        (qbs::Internal::hashCombineHelper(seed, std::get<Ns>(tuple)), ...);
-        return seed;
-    }
-
-public:
-    size_t operator()(const std::tuple<Ts...> & tuple) const noexcept
-    {
-        return helper(std::make_index_sequence<sizeof...(Ts)>(), tuple);
-    }
-};
-
-
-template<> struct hash<QStringList>
+template<>
+struct std::hash<QStringList>
 {
     std::size_t operator()(const QStringList &s) const noexcept
     {
@@ -92,12 +66,14 @@ template<> struct hash<QStringList>
     }
 };
 
-template<> struct hash<QVariant>
+template<>
+struct std::hash<QVariant>
 {
     size_t operator()(const QVariant &v) const noexcept;
 };
 
-template<> struct hash<QVariantList>
+template<>
+struct std::hash<QVariantList>
 {
     size_t operator()(const QVariantList &v) const noexcept
     {
@@ -105,7 +81,8 @@ template<> struct hash<QVariantList>
     }
 };
 
-template<> struct hash<QVariantMap>
+template<>
+struct std::hash<QVariantMap>
 {
     size_t operator()(const QVariantMap &v) const noexcept
     {
@@ -113,15 +90,14 @@ template<> struct hash<QVariantMap>
     }
 };
 
-template<> struct hash<QVariantHash>
+template<>
+struct std::hash<QVariantHash>
 {
     size_t operator()(const QVariantHash &v) const noexcept
     {
         return qbs::Internal::hashRange(v);
     }
 };
-
-} // namespace std
 
 QT_BEGIN_NAMESPACE
 
@@ -131,7 +107,7 @@ qbs::QHashValueType qHash(const QProcessEnvironment &env);
 template<typename... Args>
 qbs::QHashValueType qHash(const std::tuple<Args...> &tuple)
 {
-    return std::hash<std::tuple<Args...>>()(tuple) % std::numeric_limits<uint>::max();
+    return qbs::Internal::TupleHash{}(tuple) % std::numeric_limits<uint>::max();
 }
 
 inline qbs::QHashValueType qHash(const QVariant &v)

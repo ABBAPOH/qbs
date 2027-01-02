@@ -42,9 +42,7 @@
 
 #include <QtCore/qprocess.h>
 
-namespace std {
-
-size_t hash<QVariant>::operator()(const QVariant &v) const noexcept
+size_t std::hash<QVariant>::operator()(const QVariant &v) const noexcept
 {
     switch (v.userType()) {
     case QMetaType::UnknownType: return 0;
@@ -60,8 +58,6 @@ size_t hash<QVariant>::operator()(const QVariant &v) const noexcept
         QBS_ASSERT("Unsupported variant type" && false, return 0);
     }
 }
-
-} // namespace std
 
 QT_BEGIN_NAMESPACE
 

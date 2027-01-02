@@ -154,10 +154,8 @@ constexpr bool operator>=(const Version &lhs, const Version &rhs)
 
 } // namespace qbs
 
-namespace std {
-
 template<>
-struct hash<qbs::Version>
+struct std::hash<qbs::Version>
 {
     std::size_t operator()(const qbs::Version &v) const noexcept
     {
@@ -169,7 +167,5 @@ struct hash<qbs::Version>
         return seed;
     }
 };
-
-} // namespace std
 
 #endif // QBS_VERSION_H

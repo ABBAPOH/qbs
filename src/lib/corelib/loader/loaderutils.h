@@ -340,8 +340,8 @@ private:
     MutexData<std::unordered_map<QStringView, QString>, std::mutex> m_sourceCode;
     std::unordered_map<QString, QVariantMap> m_multiplexConfigsById;
     MutexData<QHash<CodeLocation, ScriptFunctionPtr>, std::mutex> m_scriptFunctionMap;
-    MutexData<std::unordered_map<std::pair<QStringView, QStringList>, QString>,
-                std::mutex> m_scriptFunctions;
+    MutexData<std::unordered_map<std::pair<QStringView, QStringList>, QString, PairHash>, std::mutex>
+        m_scriptFunctions;
     std::unordered_map<FileContextConstPtr, ResolvedFileContextPtr> m_fileContextMap;
     Set<QString> m_projectNamesUsedInOverrides;
     Set<QString> m_productNamesUsedInOverrides;

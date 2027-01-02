@@ -100,7 +100,8 @@ private:
     }
 
     using ArtifactKey = std::pair<QString /*fileName*/, QString /*dirName*/>;
-    using ArtifactLookupTable = std::unordered_map<ArtifactKey, std::vector<FileResourceBase *>>;
+    using ArtifactLookupTable
+        = std::unordered_map<ArtifactKey, std::vector<FileResourceBase *>, PairHash>;
     ArtifactLookupTable m_artifactLookupTable;
 
     bool m_doCleanupInDestructor = true;
